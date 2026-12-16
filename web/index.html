@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shed Studio Builder — Architectural Configurator</title>
+  <style>
+    :root {
+      --bg-canvas: #050d1a;
+      --bg-panel: #091629;
+      --bg-card: #0d1f38;
+      --bg-input: #0a182c;
+      --border-dim: rgba(56, 189, 248, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.45);
+      --text-primary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: rgba(9, 22, 41, 0.92);
+      border-bottom: 1px solid var(--border-dim);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-bright);
+      background: rgba(56, 189, 248, 0.12);
+      display: grid;
+      place-items: center;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dim);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+
+    .status-pill.fallback .status-dot {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 24px 32px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(9, 22, 41, 0.92);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+
+    .control-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-left: 4px;
+      font-weight: 400;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--border-bright);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.15);
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .toggle-card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .toggle-card strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+
+    .toggle-card span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #1e293b;
+      border: 1px solid var(--border-dim);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--accent-emerald);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+      background: var(--accent-emerald);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-dim);
+      margin: 16px 0;
+    }
+
+    .layer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .layer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-dim);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .layer-pill input {
+      accent-color: var(--accent-cyan);
+    }
+
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .blueprint-stage {
+      background: #071324;
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .blueprint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: rgba(13, 31, 56, 0.85);
+      border-bottom: 1px solid var(--border-dim);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .svg-container {
+      width: 100%;
+      min-height: 430px;
+      max-height: 580px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      overflow: auto;
+    }
+
+    .svg-container svg {
+      max-width: 100%;
+      height: auto;
+      max-height: 550px;
+    }
+
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      border-top: 1px solid var(--border-dim);
+      background: rgba(9, 22, 41, 0.9);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1180px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      border: 1px solid var(--border-dim);
+      background: rgba(56, 189, 248, 0.09);
+      color: var(--accent-cyan);
+    }
+
+    .subtotal-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .subtotal-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .sub-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      font-family: var(--font-mono);
+    }
+
+    .sub-box span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sub-box strong {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .spec-item {
+      padding: 9px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+    }
+
+    .spec-item span {
+      display: block;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .spec-item strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .permit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .permit-item {
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+    }
+
+    .permit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .permit-head strong {
+      font-size: 12.5px;
+    }
+
+    .permit-item p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-exempt_likely {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .badge-required {
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--accent-rose);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    .badge-review {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-amber);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .badge-not_applicable {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SSB</div>
+      <div>
+        <h1>Shed Studio Configurator</h1>
+        <p>Parametric Mini Studio &amp; Sleeping Space Blueprint Engine</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="apiStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Connecting…</span>
+      </div>
+      <button id="exportSvgBtn" class="btn" type="button">Export SVG</button>
+      <button id="resetBtn" class="btn" type="button">Reset Defaults</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" aria-label="Studio Configuration Controls">
+      <h2 class="panel-title">
+        <span>Parameters</span>
+        <span id="cfgTag">10×12 · TWIN</span>
+      </h2>
+
+      <div class="control-group">
+        <label class="control-label">Size Preset <span class="control-sub">(120–200 sq ft)</span></label>
+        <div class="segmented" role="group" aria-label="Size preset">
+          <button type="button" class="seg-btn active" data-control="size" data-value="10x12">10×12 ft (120 sq ft)</button>
+          <button type="button" class="seg-btn" data-control="size" data-value="12x16">12×16 ft (192 sq ft)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Bed Size <span class="control-sub">(Sleeping Zone)</span></label>
+        <div class="segmented" role="group" aria-label="Bed size">
+          <button type="button" class="seg-btn active" data-control="bed" data-value="twin">Twin (38"×75")</button>
+          <button type="button" class="seg-btn" data-control="bed" data-value="full">Full (54"×75")</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Entry Door <span class="control-sub">(Accessibility)</span></label>
+        <div class="segmented" role="group" aria-label="Entry door">
+          <button type="button" class="seg-btn active" data-control="door" data-value="single">Single (36")</button>
+          <button type="button" class="seg-btn" data-control="door" data-value="double">Double (60")</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Structural Frame</label>
+        <div class="segmented" role="group" aria-label="Frame material">
+          <button type="button" class="seg-btn active" data-control="frame" data-value="wood">Wood Frame</button>
+          <button type="button" class="seg-btn" data-control="frame" data-value="metal">Metal Frame</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Roofing Material</label>
+        <div class="segmented" role="group" aria-label="Roofing material">
+          <button type="button" class="seg-btn active" data-control="roof" data-value="metal">Metal Roof</button>
+          <button type="button" class="seg-btn" data-control="roof" data-value="shingle">Shingle Roof</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="control-group">
+        <label class="control-label">Utilities &amp; Systems</label>
+
+        <label class="toggle-card" for="solarToggle">
+          <div>
+            <strong>Solar + Electrical</strong>
+            <span>Roof PV panels, LiFePO4 battery &amp; 6 outlets</span>
+          </div>
+          <span class="switch">
+            <input id="solarToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="toggle-card" for="plumbingToggle">
+          <div>
+            <strong>Optional Plumbing (Sink/Restroom)</strong>
+            <span>Compact sink + WC alcove &amp; PEX manifold</span>
+          </div>
+          <span class="switch">
+            <input id="plumbingToggle" type="checkbox" />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="control-group">
+        <label class="control-label">Blueprint Layers</label>
+        <div class="layer-pills">
+          <label class="layer-pill"><input type="checkbox" id="layerGrid" checked /> Grid</label>
+          <label class="layer-pill"><input type="checkbox" id="layerZones" checked /> Zones</label>
+          <label class="layer-pill"><input type="checkbox" id="layerDims" checked /> Dimensions</label>
+          <label class="layer-pill"><input type="checkbox" id="layerOutlets" checked /> Outlets</label>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace-col">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Footprint Area</div>
+          <div class="kpi-value" id="kpiArea">120 sq ft</div>
+          <div class="kpi-sub" id="kpiDims">10'-0" × 12'-0" · 4-side windows</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estimated BOM Total</div>
+          <div class="kpi-value" id="kpiCost">$0</div>
+          <div class="kpi-sub" id="kpiCostSqft">$0 / sq ft</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Solar &amp; Storage</div>
+          <div class="kpi-value" id="kpiSolar">1,200 W</div>
+          <div class="kpi-sub" id="kpiBattery">5.12 kWh LiFePO4</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Permit Outlook</div>
+          <div class="kpi-value" id="kpiPermit">Review</div>
+          <div class="kpi-sub" id="kpiPermitSub">Check local setbacks</div>
+        </div>
+      </div>
+
+      <div class="blueprint-stage">
+        <div class="blueprint-header">
+          <span>ARCHITECTURAL FLOORPLAN — SCALE 1:34 PX/FT</span>
+          <span id="specBanner">WOOD FRAME · METAL ROOF · INSULATED YEAR-ROUND</span>
+        </div>
+        <div id="svgStage" class="svg-container" aria-live="polite"></div>
+        <div class="inspector-bar">
+          <span id="inspectorText">Hover any room zone, window, door, or furniture item to inspect specifications.</span>
+          <span>N ↑ · 4-SIDE DAYLIGHT WINDOWS · R-15/R-30 INSULATION</span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Bill of Materials (BOM)</span>
+            <span id="bomCount">0 LINE ITEMS</span>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Material / Package</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="bomBody"></tbody>
+            </table>
+          </div>
+          <div class="subtotal-strip" id="bomSubtotals"></div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Solar, Electrical &amp; Plumbing</span>
+              <span id="utilTag">OFF-GRID READY</span>
+            </h2>
+            <div class="spec-list" id="utilitiesGrid"></div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Permit Status Checklist</span>
+              <span>CODE AUDIT</span>
+            </h2>
+            <div class="permit-list" id="permitList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const DEFAULTS = {
+        size: "10x12",
+        bed: "twin",
+        door: "single",
+        frame: "wood",
+        roof: "metal",
+        solar: true,
+        plumbing: false
+      };
+
+      const state = { ...DEFAULTS };
+      const layers = {
+        grid: true,
+        zones: true,
+        dims: true,
+        outlets: true
+      };
+
+      let latestPayload = null;
+      let requestCounter = 0;
+
+      const BED_SPECS = {
+        twin: { label: "Twin", width_ft: 3.17, length_ft: 6.25 },
+        full: { label: "Full", width_ft: 4.5, length_ft: 6.25 }
+      };
+
+      function fmtMoney(n) {
+        return "$" + Math.round(n).toLocaleString("en-US");
+      }
+
+      function computeClientFallback(cfg) {
+        const [w, l] = cfg.size === "12x16" ? [12, 16] : [10, 12];
+        const area = w * l;
+        const perim = 2 * (w + l);
+        const isLarge = area > 150;
+        const bedSpec = BED_SPECS[cfg.bed] || BED_SPECS.twin;
+        const doorWidth = cfg.door === "double" ? 5.0 : 3.0;
+        const doorX = Number(((w - doorWidth) / 2).toFixed(2));
+        const deskW = w <= 10 ? 4.0 : 5.0;
+        const deskD = w <= 10 ? 2.0 : 2.25;
+        const shelfW = w <= 10 ? 3.0 : 4.0;
+        const shelfD = 1.25;
+
+        const geom = {
+          width_ft: w,
+          length_ft: l,
+          area_sqft: area,
+          zones: {
+            sleeping: { x_ft: 0.4, y_ft: 0.4, w_ft: Number((w * 0.48).toFixed(2)), h_ft: Number((l * 0.62).toFixed(2)) },
+            workspace: { x_ft: Number((w * 0.5).toFixed(2)), y_ft: 0.4, w_ft: Number((w * 0.46).toFixed(2)), h_ft: Number((l * 0.72).toFixed(2)) }
+          },
+          openings: {
+            door: { type: cfg.door, x_ft: doorX, y_ft: l, width_ft: doorWidth },
+            windows: [
+              { side: "north", label: "W1 (North)", x_ft: Number((w * 0.5 - 1.5).toFixed(2)), y_ft: 0, width_ft: 3.0, orientation: "horizontal" },
+              { side: "south", label: "W2 (South)", x_ft: Number((w * 0.18).toFixed(2)), y_ft: l, width_ft: 2.5, orientation: "horizontal" },
+              { side: "west", label: "W3 (West)", x_ft: 0, y_ft: Number((l * 0.42).toFixed(2)), width_ft: 3.0, orientation: "vertical" },
+              { side: "east", label: "W4 (East)", x_ft: w, y_ft: Number((l * 0.42).toFixed(2)), width_ft: 3.0, orientation: "vertical" }
+            ]
+          },
+          furniture: [
+            { id: "bed", label: `${bedSpec.label} Bed`, zone: "sleeping", x_ft: 0.55, y_ft: 0.55, w_ft: bedSpec.width_ft, h_ft: bedSpec.length_ft },
+            { id: "nightstand", label: "Nightstand", zone: "sleeping", x_ft: Number((0.55 + bedSpec.width_ft + 0.25).toFixed(2)), y_ft: 0.55, w_ft: 1.5, h_ft: 1.5 },
+            { id: "desk", label: "Studio Desk", zone: "workspace", x_ft: Number((w - deskW - 0.55).toFixed(2)), y_ft: 0.55, w_ft: deskW, h_ft: deskD },
+            { id: "chair", label: "Task Chair", zone: "workspace", x_ft: Number((w - deskW * 0.5 - 1.45).toFixed(2)), y_ft: Number((0.55 + deskD + 0.35).toFixed(2)), w_ft: 1.8, h_ft: 1.8 },
+            { id: "shelving", label: "Storage Shelving", zone: "workspace", x_ft: Number((w - shelfD - 0.5).toFixed(2)), y_ft: Number((l * 0.48).toFixed(2)), w_ft: shelfD, h_ft: shelfW }
+          ],
+          plumbing_fixtures: cfg.plumbing ? [
+            { id: "wet_alcove", label: "Restroom / Sink Alcove", x_ft: 0.45, y_ft: Number((l - 3.95).toFixed(2)), w_ft: 3.4, h_ft: 3.5 },
+            { id: "sink", label: "Compact Sink", x_ft: 0.65, y_ft: Number((l - 2.1).toFixed(2)), w_ft: 1.6, h_ft: 1.3 },
+            { id: "toilet", label: "Compact WC", x_ft: 2.35, y_ft: Number((l - 3.6).toFixed(2)), w_ft: 1.3, h_ft: 2.0 }
+          ] : [],
+          outlets: cfg.solar ? [
+            { id: "E1", x_ft: 0.5, y_ft: 2.3, label: "Bedside Duplex" },
+            { id: "E2", x_ft: Number((w - 0.5).toFixed(2)), y_ft: 1.5, label: "Desk Quad GFCI" },
+            { id: "E3", x_ft: Number((w - 0.5).toFixed(2)), y_ft: Number((l * 0.6).toFixed(2)), label: "Studio Bench" },
+            { id: "E4", x_ft: Number((w * 0.45).toFixed(2)), y_ft: 0.5, label: "North Wall" },
+            { id: "E5", x_ft: 0.5, y_ft: Number((l * 0.62).toFixed(2)), label: "West Wall" },
+            { id: "E6", x_ft: Number((w - 1.5).toFixed(2)), y_ft: Number((l - 0.5).toFixed(2)), label: "Entry Switch + Outlet" }
+          ] : []
+        };
+
+        const panelCount = cfg.solar ? (isLarge ? 4 : 3) : 0;
+        const utilities = {
+          electrical: {
+            enabled: cfg.solar,
+            service_amps: cfg.solar ? 30 : 0,
+            outlets: cfg.solar ? 6 : 0,
+            lighting_circuits: cfg.solar ? 2 : 0,
+            daily_wh_estimate: cfg.solar ? (isLarge ? 3100 : 2200) : 0
+          },
+          solar: {
+            enabled: cfg.solar,
+            panel_count: panelCount,
+            panel_watts: cfg.solar ? 400 : 0,
+            array_watts: panelCount * 400,
+            battery_kwh: cfg.solar ? (isLarge ? 10.24 : 5.12) : 0,
+            battery_chemistry: cfg.solar ? "LiFePO4 48V" : "None",
+            inverter_watts: cfg.solar ? (isLarge ? 5000 : 3000) : 0,
+            autonomy_days: cfg.solar ? (isLarge ? 2.5 : 2.0) : 0
+          },
+          plumbing: {
+            enabled: cfg.plumbing,
+            fixtures: cfg.plumbing ? ["Compact Utility Sink", "Low-Flow / Composting WC"] : [],
+            supply_type: cfg.plumbing ? "PEX-A manifold + point-of-use heater" : "None",
+            drain_type: cfg.plumbing ? "2-in ABS greywater/septic tie-in" : "None",
+            estimated_gpd: cfg.plumbing ? 28 : 0
+          }
+        };
+
+        const items = [
+          { category: "Structure", name: "Pier & Skid Foundation + Subfloor Deck", quantity: area, unit: "sq ft", total_cost: area * 11.5 },
+          { category: "Structure", name: cfg.frame === "metal" ? "Light-Gauge Galvanized Steel Framing" : "Kiln-Dried 2x4 / 2x6 Wood Framing", quantity: perim, unit: "lin ft", total_cost: perim * (cfg.frame === "metal" ? 46 : 34) },
+          { category: "Envelope", name: "Weather-Resistant Engineered Siding + Housewrap", quantity: Math.round(perim * 8.5), unit: "sq ft", total_cost: Math.round(perim * 8.5 * 5.25) },
+          { category: "Envelope", name: cfg.roof === "metal" ? "Standing-Seam Metal Roofing" : "Architectural Asphalt Shingle Roofing", quantity: Math.round(area * 1.18), unit: "sq ft", total_cost: Math.round(area * 1.18 * (cfg.roof === "metal" ? 9.8 : 5.4)) },
+          { category: "Envelope", name: "4-Side Dual-Pane Low-E Windows (4 units)", quantity: 4, unit: "units", total_cost: 1460 },
+          { category: "Envelope", name: cfg.door === "double" ? "Insulated Double French Entry Door" : "Insulated Single Glass Entry Door", quantity: 1, unit: "unit", total_cost: cfg.door === "double" ? 1180 : 690 },
+          { category: "Interior", name: "Year-Round Thermal Insulation Package (Walls/Roof/Floor)", quantity: area, unit: "sq ft", total_cost: area * 7.5 },
+          { category: "Interior", name: "Interior Birch/Drywall Finish + LVP Flooring", quantity: area, unit: "sq ft", total_cost: area * 9.0 },
+          { category: "Interior", name: `${bedSpec.label} Bed Frame + Nightstand + Studio Desk + Shelving`, quantity: 1, unit: "package", total_cost: cfg.bed === "full" ? 1420 : 1190 }
+        ];
+
+        if (cfg.solar) {
+          items.push({ category: "Utilities", name: `Solar Array (${panelCount}x 400W Panels) + ${utilities.solar.battery_kwh} kWh LiFePO4 + Inverter`, quantity: 1, unit: "kit", total_cost: isLarge ? 3950 : 3150 });
+          items.push({ category: "Utilities", name: "120V Studio Wiring, 6x Outlets, LED Lighting & Breaker Box", quantity: 1, unit: "kit", total_cost: isLarge ? 980 : 820 });
+        }
+        if (cfg.plumbing) {
+          items.push({ category: "Utilities", name: "Optional Plumbing Package (Sink, Compact WC, PEX-A & Heater)", quantity: 1, unit: "package", total_cost: 2250 });
+        }
+
+        const subtotals = { Structure: 0, Envelope: 0, Interior: 0, Utilities: 0 };
+        items.forEach((it) => { subtotals[it.category] += it.total_cost; });
+        const total = items.reduce((acc, it) => acc + it.total_cost, 0);
+
+        const permits = {
+          area_sqft: area,
+          requires_building_permit: area > 120,
+          requires_electrical_permit: cfg.solar,
+          requires_plumbing_permit: cfg.plumbing,
+          checklist: [
+            {
+              id: "footprint_threshold",
+              title: `Accessory Structure Footprint (${area} sq ft)`,
+              status: area > 120 ? "required" : "exempt_likely",
+              detail: area > 120
+                ? "192 sq ft exceeds common 120 sq ft exemption thresholds; structural building permit typically required."
+                : "120 sq ft qualifies for accessory-structure building permit exemption in many jurisdictions (verify local code)."
+            },
+            {
+              id: "setbacks_zoning",
+              title: "Property Line Setbacks & Lot Coverage",
+              status: "review",
+              detail: "Confirm 5–10 ft side/rear yard setback, height limit (<12 ft), and HOA rules before placing skids."
+            },
+            {
+              id: "sleeping_occupancy",
+              title: "Sleeping Space / Egress Window Code",
+              status: "review",
+              detail: "Habitable sleeping spaces require smoke/CO detectors and an operable egress window (check IRC R310)."
+            },
+            {
+              id: "electrical_solar",
+              title: "Solar + Electrical Inspection",
+              status: cfg.solar ? "required" : "not_applicable",
+              detail: cfg.solar
+                ? "Off-grid 120V AC wiring and rooftop PV arrays generally require an electrical permit & NEC 690/706 compliance."
+                : "No electrical circuits configured."
+            },
+            {
+              id: "plumbing_code",
+              title: "Plumbing / Greywater & Septic Tie-In",
+              status: cfg.plumbing ? "required" : "not_applicable",
+              detail: cfg.plumbing
+                ? "Sink and restroom fixtures require plumbing permit, backflow prevention, and approved wastewater discharge."
+                : "No plumbing fixtures configured."
+            }
+          ]
+        };
+
+        return {
+          config: { ...cfg, width_ft: w, length_ft: l, area_sqft: area },
+          geometry: geom,
+          svg: buildInteractiveSvg(cfg, geom),
+          bom: { items, subtotals, estimated_total: total, cost_per_sqft: Number((total / area).toFixed(2)) },
+          utilities,
+          permits
+        };
+      }
+
+      function buildInteractiveSvg(cfg, geom) {
+        const scale = 34;
+        const padX = 76;
+        const padY = 64;
+        const w = geom.width_ft;
+        const l = geom.length_ft;
+        const wPx = w * scale;
+        const lPx = l * scale;
+        const vbW = Math.round(wPx + padX * 2);
+        const vbH = Math.round(lPx + padY * 2 + 24);
+        const px = (x) => Number((padX + x * scale).toFixed(2));
+        const py = (y) => Number((padY + y * scale).toFixed(2));
+        const wallStroke = cfg.frame === "metal" ? "#7dd3fc" : "#e2e8f0";
+        const roofAccent = cfg.roof === "metal" ? "#38bdf8" : "#f59e0b";
+
+        const out = [
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vbW} ${vbH}" width="100%" height="100%" role="img" aria-label="Interactive Shed Studio Floorplan">`,
+          `<defs>`,
+          `  <pattern id="bpGrid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M 17 0 L 0 0 0 17" fill="none" stroke="rgba(56,189,248,0.11)" stroke-width="0.7"/></pattern>`,
+          `  <pattern id="bpGridMajor" width="68" height="68" patternUnits="userSpaceOnUse"><rect width="68" height="68" fill="url(#bpGrid)"/><path d="M 68 0 L 0 0 0 68" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1"/></pattern>`,
+          `</defs>`,
+          `<rect x="0" y="0" width="${vbW}" height="${vbH}" rx="10" fill="#071324"/>`,
+          layers.grid ? `<rect x="0" y="0" width="${vbW}" height="${vbH}" rx="10" fill="url(#bpGridMajor)"/>` : "",
+          `<rect x="${px(-0.5)}" y="${py(-0.5)}" width="${wPx + scale}" height="${lPx + scale}" fill="none" stroke="${roofAccent}" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="6 4"/>`
+        ];
+
+        if (layers.zones) {
+          const sz = geom.zones.sleeping;
+          const wz = geom.zones.workspace;
+          out.push(`<rect data-inspect="Sleeping Zone (${sz.w_ft}' × ${sz.h_ft}')" x="${px(sz.x_ft)}" y="${py(sz.y_ft)}" width="${sz.w_ft * scale}" height="${sz.h_ft * scale}" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.25)" stroke-dasharray="4 3" rx="4"/>`);
+          out.push(`<text x="${px(sz.x_ft + 0.2)}" y="${py(sz.y_ft + sz.h_ft - 0.25)}" fill="#7dd3fc" font-family="monospace" font-size="10" letter-spacing="1">SLEEPING ZONE</text>`);
+          out.push(`<rect data-inspect="Studio Workspace (${wz.w_ft}' × ${wz.h_ft}')" x="${px(wz.x_ft)}" y="${py(wz.y_ft)}" width="${wz.w_ft * scale}" height="${wz.h_ft * scale}" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.25)" stroke-dasharray="4 3" rx="4"/>`);
+          out.push(`<text x="${px(wz.x_ft + 0.2)}" y="${py(wz.y_ft + wz.h_ft - 0.25)}" fill="#6ee7b7" font-family="monospace" font-size="10" letter-spacing="1">STUDIO WORKSPACE</text>`);
+        }
+
+        out.push(`<rect x="${px(0)}" y="${py(0)}" width="${wPx}" height="${lPx}" fill="rgba(15,23,42,0.55)" stroke="${wallStroke}" stroke-width="8"/>`);
+        out.push(`<rect x="${px(0)}" y="${py(0)}" width="${wPx}" height="${lPx}" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="3 3"/>`);
+
+        (geom.plumbing_fixtures || []).forEach((pf) => {
+          const fx = px(pf.x_ft), fy = py(pf.y_ft), fw = pf.w_ft * scale, fh = pf.h_ft * scale;
+          if (pf.id === "wet_alcove") {
+            out.push(`<rect data-inspect="${pf.label} (${pf.w_ft}' × ${pf.h_ft}')" x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-width="2"/>`);
+            out.push(`<text x="${fx + 6}" y="${fy + 14}" fill="#7dd3fc" font-family="monospace" font-size="9">PLUMBING ALCOVE</text>`);
+          } else {
+            out.push(`<rect data-inspect="${pf.label}" x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="4" fill="rgba(56,189,248,0.22)" stroke="#bae6fd" stroke-width="1.4"/>`);
+            out.push(`<text x="${fx + fw / 2}" y="${fy + fh / 2 + 3}" text-anchor="middle" fill="#e0f2fe" font-family="monospace" font-size="8">${pf.label}</text>`);
+          }
+        });
+
+        geom.furniture.forEach((item) => {
+          const ix = px(item.x_ft), iy = py(item.y_ft), iw = item.w_ft * scale, ih = item.h_ft * scale;
+          const fill = item.zone === "sleeping" ? "rgba(56,189,248,0.18)" : "rgba(52,211,153,0.16)";
+          const stroke = item.zone === "sleeping" ? "#7dd3fc" : "#6ee7b7";
+          out.push(`<rect data-inspect="${item.label} — ${item.w_ft}' × ${item.h_ft}' (${item.zone} zone)" x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`);
+          if (item.id === "bed") {
+            out.push(`<rect x="${ix + 5}" y="${iy + 5}" width="${iw - 10}" height="${scale * 0.9}" rx="3" fill="rgba(186,230,253,0.25)" stroke="${stroke}" stroke-width="1"/>`);
+          }
+          out.push(`<text x="${ix + iw / 2}" y="${iy + ih / 2 + 3}" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="9">${item.label}</text>`);
+        });
+
+        geom.openings.windows.forEach((win) => {
+          const wx = px(win.x_ft), wy = py(win.y_ft), ww = win.width_ft * scale;
+          if (win.orientation === "horizontal") {
+            out.push(`<rect data-inspect="${win.label} — ${win.width_ft}' Dual-Pane Low-E Window" x="${wx}" y="${wy - 4}" width="${ww}" height="8" fill="#071324" stroke="#38bdf8" stroke-width="2"/>`);
+            out.push(`<line x1="${wx}" y1="${wy}" x2="${wx + ww}" y2="${wy}" stroke="#bae6fd" stroke-width="1.5"/>`);
+            out.push(`<text x="${wx + ww / 2}" y="${win.side === "north" ? wy - 10 : wy + 18}" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="9">${win.label}</text>`);
+          } else {
+            out.push(`<rect data-inspect="${win.label} — ${win.width_ft}' Dual-Pane Low-E Window" x="${wx - 4}" y="${wy}" width="8" height="${ww}" fill="#071324" stroke="#38bdf8" stroke-width="2"/>`);
+            out.push(`<line x1="${wx}" y1="${wy}" x2="${wx}" y2="${wy + ww}" stroke="#bae6fd" stroke-width="1.5"/>`);
+            const lblX = win.side === "west" ? wx - 10 : wx + 10;
+            const anchor = win.side === "west" ? "end" : "start";
+            out.push(`<text x="${lblX}" y="${wy + ww / 2 + 3}" text-anchor="${anchor}" fill="#93c5fd" font-family="monospace" font-size="9">${win.label}</text>`);
+          }
+        });
+
+        const door = geom.openings.door;
+        const dx = px(door.x_ft), dy = py(door.y_ft), dw = door.width_ft * scale;
+        out.push(`<rect data-inspect="${door.type === "double" ? "Double Entry Door (60\")" : "Single Entry Door (36\")"}" x="${dx}" y="${dy - 5}" width="${dw}" height="10" fill="#071324"/>`);
+        if (door.type === "single") {
+          out.push(`<line x1="${dx}" y1="${dy}" x2="${dx}" y2="${dy - dw}" stroke="#fbbf24" stroke-width="2.2"/>`);
+          out.push(`<path d="M ${dx} ${dy - dw} A ${dw} ${dw} 0 0 1 ${dx + dw} ${dy}" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+          out.push(`<text x="${dx + dw / 2}" y="${dy + 18}" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="9">SINGLE ENTRY (36")</text>`);
+        } else {
+          const half = dw / 2;
+          out.push(`<line x1="${dx}" y1="${dy}" x2="${dx}" y2="${dy - half}" stroke="#fbbf24" stroke-width="2.2"/>`);
+          out.push(`<line x1="${dx + dw}" y1="${dy}" x2="${dx + dw}" y2="${dy - half}" stroke="#fbbf24" stroke-width="2.2"/>`);
+          out.push(`<path d="M ${dx} ${dy - half} A ${half} ${half} 0 0 1 ${dx + half} ${dy}" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+          out.push(`<path d="M ${dx + dw} ${dy - half} A ${half} ${half} 0 0 0 ${dx + half} ${dy}" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+          out.push(`<text x="${dx + dw / 2}" y="${dy + 18}" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="9">DOUBLE ENTRY (60")</text>`);
+        }
+
+        if (layers.outlets) {
+          (geom.outlets || []).forEach((o) => {
+            const ox = px(o.x_ft), oy = py(o.y_ft);
+            out.push(`<circle data-inspect="${o.id}: ${o.label} (120V GFCI)" cx="${ox}" cy="${oy}" r="5" fill="#f59e0b" stroke="#071324" stroke-width="1.5"/>`);
+            out.push(`<text x="${ox}" y="${oy - 8}" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="8">${o.id}</text>`);
+          });
+        }
+
+        if (layers.dims) {
+          const topY = py(0) - 30;
+          out.push(`<line x1="${px(0)}" y1="${topY}" x2="${px(w)}" y2="${topY}" stroke="#94a3b8" stroke-width="1.2"/>`);
+          out.push(`<text x="${px(w / 2)}" y="${topY - 6}" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">${w}'-0" (${w * l} SQ FT)</text>`);
+          const leftX = px(0) - 38;
+          out.push(`<line x1="${leftX}" y1="${py(0)}" x2="${leftX}" y2="${py(l)}" stroke="#94a3b8" stroke-width="1.2"/>`);
+          out.push(`<text x="${leftX - 8}" y="${py(l / 2)}" text-anchor="middle" transform="rotate(-90 ${leftX - 8} ${py(l / 2)})" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">${l}'-0"</text>`);
+        }
+
+        const specText = `FRAME: ${cfg.frame.toUpperCase()}  |  ROOF: ${cfg.roof.toUpperCase()}  |  SOLAR: ${cfg.solar ? "ON" : "OFF"}  |  PLUMBING: ${cfg.plumbing ? "ON" : "OFF"}`;
+        out.push(`<text x="${vbW / 2}" y="${vbH - 12}" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">${specText}</text>`);
+        out.push(`</svg>`);
+        return out.join("\n");
+      }
+
+      function renderPayload(payload) {
+        latestPayload = payload;
+        const cfg = payload.config;
+        const geom = payload.geometry;
+        const bom = payload.bom;
+        const util = payload.utilities;
+        const permits = payload.permits;
+
+        document.getElementById("cfgTag").textContent = `${cfg.width_ft}×${cfg.length_ft} · ${cfg.bed.toUpperCase()}`;
+        document.getElementById("kpiArea").textContent = `${cfg.area_sqft} sq ft`;
+        document.getElementById("kpiDims").textContent = `${cfg.width_ft}'-0" × ${cfg.length_ft}'-0" · 4-side windows`;
+        document.getElementById("kpiCost").textContent = fmtMoney(bom.estimated_total);
+        document.getElementById("kpiCostSqft").textContent = `${fmtMoney(bom.cost_per_sqft)} / sq ft`;
+
+        if (util.solar.enabled) {
+          document.getElementById("kpiSolar").textContent = `${util.solar.array_watts.toLocaleString()} W`;
+          document.getElementById("kpiBattery").textContent = `${util.solar.battery_kwh} kWh ${util.solar.battery_chemistry}`;
+        } else {
+          document.getElementById("kpiSolar").textContent = "Disabled";
+          document.getElementById("kpiBattery").textContent = "Unpowered shell";
+        }
+
+        const reqCount = permits.checklist.filter((c) => c.status === "required").length;
+        document.getElementById("kpiPermit").textContent = reqCount === 0 ? "Likely Exempt" : `${reqCount} Permit${reqCount > 1 ? "s" : ""} Req.`;
+        document.getElementById("kpiPermitSub").textContent = permits.requires_building_permit
+          ? "Exceeds 120 sq ft threshold"
+          : "<=120 sq ft footprint";
+
+        document.getElementById("specBanner").textContent =
+          `${cfg.frame.toUpperCase()} FRAME · ${cfg.roof.toUpperCase()} ROOF · ${cfg.door.toUpperCase()} DOOR · YEAR-ROUND INSULATED`;
+
+        // Render interactive SVG (using client layer toggles + server geometry when available)
+        const svgStage = document.getElementById("svgStage");
+        svgStage.innerHTML = buildInteractiveSvg(cfg, geom);
+
+        svgStage.querySelectorAll("[data-inspect]").forEach((el) => {
+          el.style.cursor = "pointer";
+          el.addEventListener("mouseenter", () => {
+            document.getElementById("inspectorText").textContent = el.getAttribute("data-inspect");
+          });
+        });
+
+        // BOM Table
+        document.getElementById("bomCount").textContent = `${bom.items.length} LINE ITEMS`;
+        const bomBody = document.getElementById("bomBody");
+        bomBody.innerHTML = bom.items
+          .map(
+            (item) => `
+            <tr>
+              <td><span class="cat-badge">${item.category}</span></td>
+              <td>${item.name}</td>
+              <td class="num">${item.quantity} ${item.unit}</td>
+              <td class="num">${fmtMoney(item.total_cost)}</td>
+            </tr>`
+          )
+          .join("");
+
+        document.getElementById("bomSubtotals").innerHTML = Object.entries(bom.subtotals)
+          .map(
+            ([cat, val]) => `
+            <div class="sub-box">
+              <span>${cat}</span>
+              <strong>${fmtMoney(val)}</strong>
+            </div>`
+          )
+          .join("");
+
+        // Utilities Grid
+        document.getElementById("utilTag").textContent = util.solar.enabled ? "OFF-GRID SOLAR" : "PASSIVE SHELL";
+        document.getElementById("utilitiesGrid").innerHTML = `
+          <div class="spec-item">
+            <span>Solar Array</span>
+            <strong>${util.solar.enabled ? `${util.solar.panel_count} × ${util.solar.panel_watts}W (${util.solar.array_watts}W)` : "Off"}</strong>
+          </div>
+          <div class="spec-item">
+            <span>Battery Bank</span>
+            <strong>${util.solar.enabled ? `${util.solar.battery_kwh} kWh (${util.solar.autonomy_days}d)` : "None"}</strong>
+          </div>
+          <div class="spec-item">
+            <span>AC Service &amp; Outlets</span>
+            <strong>${util.electrical.enabled ? `${util.electrical.service_amps}A · ${util.electrical.outlets} Outlets` : "None"}</strong>
+          </div>
+          <div class="spec-item">
+            <span>Plumbing Alcove</span>
+            <strong>${util.plumbing.enabled ? `Sink + WC (${util.plumbing.estimated_gpd} GPD)` : "Not Included"}</strong>
+          </div>
+        `;
+
+        // Permit Checklist
+        document.getElementById("permitList").innerHTML = permits.checklist
+          .map(
+            (item) => `
+            <div class="permit-item">
+              <div class="permit-head">
+                <strong>${item.title}</strong>
+                <span class="badge badge-${item.status}">${item.status.replace("_", " ")}</span>
+              </div>
+              <p>${item.detail}</p>
+            </div>`
+          )
+          .join("");
+      }
+
+      async function syncPlan() {
+        const myReq = ++requestCounter;
+        const params = new URLSearchParams({
+          size: state.size,
+          bed: state.bed,
+          door: state.door,
+          frame: state.frame,
+          roof: state.roof,
+          solar: String(state.solar),
+          plumbing: String(state.plumbing)
+        });
+
+        const statusPill = document.getElementById("apiStatus");
+        const statusText = document.getElementById("apiStatusText");
+
+        if (window.location.protocol !== "file:") {
+          try {
+            const resp = await fetch(`/api/plan?${params.toString()}`, { cache: "no-store" });
+            if (resp.ok) {
+              const payload = await resp.json();
+              if (myReq !== requestCounter) return;
+              statusPill.classList.remove("fallback");
+              statusText.textContent = "API Connected (/api/plan)";
+              renderPayload(payload);
+              return;
+            }
+          } catch (_err) {
+            // Fall through to standalone client computation
+          }
+        }
+
+        if (myReq !== requestCounter) return;
+        statusPill.classList.add("fallback");
+        statusText.textContent = "Standalone Fallback";
+        renderPayload(computeClientFallback(state));
+      }
+
+      function syncControlUI() {
+        document.querySelectorAll(".seg-btn[data-control]").forEach((btn) => {
+          const key = btn.getAttribute("data-control");
+          const val = btn.getAttribute("data-value");
+          btn.classList.toggle("active", state[key] === val);
+        });
+        document.getElementById("solarToggle").checked = state.solar;
+        document.getElementById("plumbingToggle").checked = state.plumbing;
+      }
+
+      document.querySelectorAll(".seg-btn[data-control]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-control");
+          const val = btn.getAttribute("data-value");
+          state[key] = val;
+          syncControlUI();
+          syncPlan();
+        });
+      });
+
+      document.getElementById("solarToggle").addEventListener("change", (e) => {
+        state.solar = e.target.checked;
+        syncPlan();
+      });
+
+      document.getElementById("plumbingToggle").addEventListener("change", (e) => {
+        state.plumbing = e.target.checked;
+        syncPlan();
+      });
+
+      [
+        ["layerGrid", "grid"],
+        ["layerZones", "zones"],
+        ["layerDims", "dims"],
+        ["layerOutlets", "outlets"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          layers[key] = e.target.checked;
+          if (latestPayload) {
+            renderPayload(latestPayload);
+          }
+        });
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        Object.assign(state, DEFAULTS);
+        syncControlUI();
+        syncPlan();
+      });
+
+      document.getElementById("exportSvgBtn").addEventListener("click", () => {
+        const svgContent = latestPayload ? latestPayload.svg : document.getElementById("svgStage").innerHTML;
+        const blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `shed-studio-${state.size}-${state.bed}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      syncControlUI();
+      syncPlan();
+    })();
+  </script>
+</body>
+</html>
