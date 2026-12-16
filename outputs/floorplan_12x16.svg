@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 1018" width="776" height="1018" role="img" aria-label="Shed Studio Architectural Floorplan">
+<rect x="0" y="0" width="776.0" height="1018.0" fill="#0a1628"/>
+<rect x="14" y="14" width="748.0" height="990.0" fill="none" stroke="#1e3a5f" stroke-width="1.5"/>
+<g id="blueprint-grid" stroke="#122643" stroke-width="0.75">
+  <line x1="110.0" y1="100.0" x2="110.0" y2="868.0"/>
+  <line x1="158.0" y1="100.0" x2="158.0" y2="868.0"/>
+  <line x1="206.0" y1="100.0" x2="206.0" y2="868.0"/>
+  <line x1="254.0" y1="100.0" x2="254.0" y2="868.0"/>
+  <line x1="302.0" y1="100.0" x2="302.0" y2="868.0"/>
+  <line x1="350.0" y1="100.0" x2="350.0" y2="868.0"/>
+  <line x1="398.0" y1="100.0" x2="398.0" y2="868.0"/>
+  <line x1="446.0" y1="100.0" x2="446.0" y2="868.0"/>
+  <line x1="494.0" y1="100.0" x2="494.0" y2="868.0"/>
+  <line x1="542.0" y1="100.0" x2="542.0" y2="868.0"/>
+  <line x1="590.0" y1="100.0" x2="590.0" y2="868.0"/>
+  <line x1="638.0" y1="100.0" x2="638.0" y2="868.0"/>
+  <line x1="686.0" y1="100.0" x2="686.0" y2="868.0"/>
+  <line x1="110.0" y1="100.0" x2="686.0" y2="100.0"/>
+  <line x1="110.0" y1="148.0" x2="686.0" y2="148.0"/>
+  <line x1="110.0" y1="196.0" x2="686.0" y2="196.0"/>
+  <line x1="110.0" y1="244.0" x2="686.0" y2="244.0"/>
+  <line x1="110.0" y1="292.0" x2="686.0" y2="292.0"/>
+  <line x1="110.0" y1="340.0" x2="686.0" y2="340.0"/>
+  <line x1="110.0" y1="388.0" x2="686.0" y2="388.0"/>
+  <line x1="110.0" y1="436.0" x2="686.0" y2="436.0"/>
+  <line x1="110.0" y1="484.0" x2="686.0" y2="484.0"/>
+  <line x1="110.0" y1="532.0" x2="686.0" y2="532.0"/>
+  <line x1="110.0" y1="580.0" x2="686.0" y2="580.0"/>
+  <line x1="110.0" y1="628.0" x2="686.0" y2="628.0"/>
+  <line x1="110.0" y1="676.0" x2="686.0" y2="676.0"/>
+  <line x1="110.0" y1="724.0" x2="686.0" y2="724.0"/>
+  <line x1="110.0" y1="772.0" x2="686.0" y2="772.0"/>
+  <line x1="110.0" y1="820.0" x2="686.0" y2="820.0"/>
+  <line x1="110.0" y1="868.0" x2="686.0" y2="868.0"/>
+</g>
+<g id="walls">
+  <rect x="110.00" y="100.00" width="576.00" height="768.00" fill="#1c3557" stroke="#93c5fd" stroke-width="2"/>
+  <rect x="128.00" y="118.00" width="540.00" height="732.00" fill="#0d1d35" stroke="#60a5fa" stroke-width="1.5"/>
+</g>
+<g id="windows">
+  <rect data-wall="north" x="326.00" y="100.00" width="144.00" height="18.00" fill="#0a1628" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="326.00" y1="109.00" x2="470.00" y2="109.00" stroke="#bae6fd" stroke-width="2"/>
+  <text x="398.00" y="92.00" fill="#38bdf8" font-family="monospace" font-size="9" text-anchor="middle">WIN</text>
+  <rect data-wall="south" x="520.00" y="850.00" width="96.00" height="18.00" fill="#0a1628" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="520.00" y1="859.00" x2="616.00" y2="859.00" stroke="#bae6fd" stroke-width="2"/>
+  <text x="568.00" y="882.00" fill="#38bdf8" font-family="monospace" font-size="9" text-anchor="middle">WIN</text>
+  <rect data-wall="west" x="110.00" y="412.00" width="18.00" height="144.00" fill="#0a1628" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="119.00" y1="412.00" x2="119.00" y2="556.00" stroke="#bae6fd" stroke-width="2"/>
+  <text x="96.00" y="487.00" fill="#38bdf8" font-family="monospace" font-size="9" text-anchor="middle">WIN</text>
+  <rect data-wall="east" x="668.00" y="412.00" width="18.00" height="144.00" fill="#0a1628" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="677.00" y1="412.00" x2="677.00" y2="556.00" stroke="#bae6fd" stroke-width="2"/>
+  <text x="700.00" y="487.00" fill="#38bdf8" font-family="monospace" font-size="9" text-anchor="middle">WIN</text>
+</g>
+<g id="door">
+  <rect x="228.00" y="850.00" width="240.00" height="18.00" fill="#0d1d35"/>
+  <line x1="228.00" y1="850.00" x2="228.00" y2="868.00" stroke="#f8fafc" stroke-width="2"/>
+  <line x1="468.00" y1="850.00" x2="468.00" y2="868.00" stroke="#f8fafc" stroke-width="2"/>
+  <line x1="228.00" y1="850.00" x2="228.00" y2="730.00" stroke="#f8fafc" stroke-width="2.5"/>
+  <path d="M 228.00 730.00 A 120.00 120.00 0 0 1 348.00 850.00" fill="none" stroke="#93c5fd" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <line x1="468.00" y1="850.00" x2="468.00" y2="730.00" stroke="#f8fafc" stroke-width="2.5"/>
+  <path d="M 468.00 730.00 A 120.00 120.00 0 0 0 348.00 850.00" fill="none" stroke="#93c5fd" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <text x="348.00" y="884.00" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">60" DOUBLE DOOR</text>
+</g>
+<g id="zones">
+  <rect x="126.00" y="116.00" width="384.00" height="220.00" fill="rgba(56, 189, 248, 0.05)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="136.00" y="348.00" fill="#7dd3fc" font-family="monospace" font-size="9" letter-spacing="1">SLEEPING ZONE</text>
+  <text x="664.00" y="642.00" fill="#6ee7b7" font-family="monospace" font-size="9" letter-spacing="1" text-anchor="end">STUDIO WORKSPACE</text>
+</g>
+<g id="sleeping-furniture">
+  <rect x="128.00" y="118.00" width="300.00" height="216.00" rx="4" fill="#163254" stroke="#7dd3fc" stroke-width="1.75"/>
+  <rect x="128.00" y="118.00" width="10" height="216.00" fill="#1e40af" stroke="#7dd3fc" stroke-width="1.2"/>
+  <line x1="208.00" y1="118.00" x2="208.00" y2="334.00" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="146.00" y="128.00" width="38" height="93.00" rx="6" fill="#1e3a5f" stroke="#bae6fd" stroke-width="1.2"/>
+  <rect x="146.00" y="231.00" width="38" height="93.00" rx="6" fill="#1e3a5f" stroke="#bae6fd" stroke-width="1.2"/>
+  <text x="302.00" y="230.00" fill="#e0f2fe" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">FULL BED (54"×75")</text>
+  <rect x="436.00" y="118.00" width="72.00" height="72.00" rx="2" fill="#163254" stroke="#7dd3fc" stroke-width="1.5"/>
+  <circle cx="472.00" cy="154.00" r="10" fill="none" stroke="#bae6fd" stroke-width="1"/>
+  <text x="472.00" y="203.00" fill="#bae6fd" font-family="monospace" font-size="8.5" text-anchor="middle">NIGHTSTAND</text>
+</g>
+<g id="studio-furniture">
+  <rect x="572.00" y="650.00" width="96.00" height="192.00" rx="2" fill="#123836" stroke="#34d399" stroke-width="1.75"/>
+  <rect x="648.00" y="720.00" width="8" height="52" fill="#065f46" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="620.00" y="750.00" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle" transform="rotate(-90 620.00 746.00)">STUDIO DESK (48"×24")</text>
+  <rect x="520.00" y="710.00" width="52.00" height="72.00" rx="8" fill="#113030" stroke="#6ee7b7" stroke-width="1.5"/>
+  <path d="M 526.00 718.00 Q 514.00 746.00 526.00 774.00" fill="none" stroke="#a7f3d0" stroke-width="2"/>
+  <text x="512.00" y="749.00" fill="#a7f3d0" font-family="monospace" font-size="8.5" text-anchor="end">CHAIR</text>
+  <rect x="128.00" y="650.00" width="48.00" height="144.00" rx="2" fill="#123836" stroke="#34d399" stroke-width="1.5"/>
+  <line x1="128.00" y1="697.52" x2="176.00" y2="697.52" stroke="#34d399" stroke-width="0.9"/>
+  <line x1="128.00" y1="746.48" x2="176.00" y2="746.48" stroke="#34d399" stroke-width="0.9"/>
+  <text x="186.00" y="725.00" fill="#a7f3d0" font-family="monospace" font-size="9" text-anchor="start">SHELVING (36"×12")</text>
+</g>
+<g id="dimensions">
+  <line x1="110.00" y1="90.00" x2="110.00" y2="56.00" stroke="#60a5fa" stroke-width="1"/>
+  <line x1="686.00" y1="90.00" x2="686.00" y2="56.00" stroke="#60a5fa" stroke-width="1"/>
+  <line x1="110.00" y1="64.00" x2="686.00" y2="64.00" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="328.00" y="54.00" width="140" height="18" fill="#0a1628"/>
+  <text x="398.00" y="67.00" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">12'-0" (144")</text>
+  <line x1="100.00" y1="100.00" x2="60.00" y2="100.00" stroke="#60a5fa" stroke-width="1"/>
+  <line x1="100.00" y1="868.00" x2="60.00" y2="868.00" stroke="#60a5fa" stroke-width="1"/>
+  <line x1="68.00" y1="100.00" x2="68.00" y2="868.00" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="60.00" y="484.00" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90 60.00 484.00)">16'-0" (192")</text>
+  <line x1="308.00" y1="337.00" x2="308.00" y2="647.00" stroke="#34d399" stroke-width="1.25" stroke-dasharray="3 3"/>
+  <text x="316.00" y="495.00" fill="#34d399" font-family="monospace" font-size="9.5" font-weight="bold">WALKWAY 79.0" (MIN 60.0" PASS)</text>
+</g>
+<g id="title-block">
+  <rect x="30" y="916.00" width="716.00" height="74" rx="4" fill="#0f213d" stroke="#3b82f6" stroke-width="1.25"/>
+  <text x="46" y="942.00" fill="#f8fafc" font-family="monospace" font-size="14" font-weight="bold">SHED STUDIO FLOORPLAN</text>
+  <text x="730.00" y="942.00" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="bold" text-anchor="end">192 SQ FT  (12×16 FT)</text>
+  <text x="46" y="966.00" fill="#94a3b8" font-family="monospace" font-size="9.5">FRAME: WOOD 16" OC (56 STUDS)  |  ROOF: SHINGLE (22° PITCH)  |  INSULATION: R-15 WALL / R-30 CEILING  |  WINDOWS: 4 (4-SIDE)</text>
+</g>
+</svg>

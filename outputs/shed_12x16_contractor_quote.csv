@@ -1,0 +1,18 @@
+Category,Item,Quantity,Unit,Unit Price ($),Line Total ($)
+framing,"Dimensional Lumber Framing (2x4/2x6 SPF studs, plates, joists, rafters)",84,stud_equiv,7.50,630.00
+siding,Weather-Resistant Exterior Siding + Housewrap,401.5,sq_ft,3.85,1545.78
+roofing,Standing-Seam Metal Roofing Panels + Underlayment,226.56,sq_ft,5.50,1246.08
+insulation,R-15/R-19 Wall & Ceiling Insulation Batts + Vapor Barrier,557.0,sq_ft,1.40,779.80
+windows,Double-Pane Low-E Vinyl Windows (1 per wall),4,unit,285.00,1140.00
+door,60-inch Insulated Exterior Double Entry Door Unit,1,unit,850.00,850.00
+foundation,Concrete Foundation Piers & Anchors,20,pier,75.00,1500.00
+foundation,Compacted Gravel Pad / Concrete Slab Base Allowance,192,sq_ft,6.50,1248.00
+electrical,"Interior AC Wiring, Load Center & GFCI Outlets",1,kit,650.00,650.00
+solar,"Off-Grid Solar Kit (PV Panels, MPPT Inverter & 48V LiFePO4 Battery)",1,kit,2650.00,2650.00
+
+SUMMARY,Materials Subtotal,,,,12239.66
+SUMMARY,Contingency (10%),,,,1223.97
+SUMMARY,DIY Materials Total (No Plumbing),,,,13463.63
+OPTIONAL,Plumbing Rough-In Kit (Sink/Restroom),1,kit,1450.00,1450.00
+OPTIONAL,Estimated Licensed Labor (Framing/Roof/Elec),1,job,11500.00,11500.00
+OPTIONAL,Estimated Permits & Wind-Load Check (>120 sqft),1,lot,1200.00,1200.00
